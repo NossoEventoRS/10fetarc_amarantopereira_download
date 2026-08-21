@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal do Concorrente</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+  }
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 16px;
+    color: #2c3a27;
+    min-height: 100vh;
+    background-image: url("https://raw.githubusercontent.com/NossoEventoRS/Imagens/refs/heads/main/Fundo.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* Em telas pequenas, "fixed" pode travar o zoom do teclado no iOS — usa scroll */
+  @media (max-width: 600px) {
+    body { background-attachment: scroll; }
+  }
+  .container {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.96);
+    border-radius: 10px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.25);
+    padding: 24px;
+  }
+  h2 {
+    text-align: center;
+    color: #345c2c;
+    margin-top: 0;
+  }
+  .subtitulo {
+    text-align: center;
+    font-size: 13px;
+    color: #6a6a6a;
+    margin-bottom: 20px;
+  }
+  label {
+    font-size: 13px;
+    font-weight: bold;
+    display: block;
+    margin-bottom: 4px;
+    margin-top: 12px;
+  }
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #b8c3b3;
+    border-radius: 6px;
+    font-size: 15px;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    padding: 12px;
+    font-weight: bold;
+  }
+  .btn-primario {
+    width: 100%;
+    background: #4a7a41;
+    color: #fff;
+    margin-top: 18px;
+  }
+  .btn-primario:hover { background: #3d6535; }
+  .btn-primario:disabled { background: #a9b8a5; cursor: default; }
+
+  .categorias {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .btn-categoria {
+    flex: 1;
+    background: #eef3ec;
+    color: #345c2c;
+    border: 1px solid #4a7a41;
+  }
+  .btn-categoria.ativo {
+    background: #4a7a41;
+    color: #fff;
+  }
+
+  .msg-erro {
+    color: #b23b3b;
+    font-size: 13px;
+    text-align: center;
+    margin-top: 10px;
+    min-height: 16px;
+  }
+  .msg-info {
+    color: #5a5a5a;
+    font-size: 13px;
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  .saudacao {
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .saudacao b { color: #345c2c; }
+
+  .lista-arquivos {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .item-arquivo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid #d8e0d4;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .item-arquivo span { word-break: break-word; margin-right: 8px; }
+  .btn-baixar {
+    background: #345c2c;
+    color: #fff;
+    font-size: 12px;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+  .btn-baixar:hover { background: #2a4a23; }
+  .btn-baixar:disabled { background: #a9b8a5; }
+
+  .btn-sair {
+    width: 100%;
+    background: none;
+    color: #6a6a6a;
+    text-decoration: underline;
+    margin-top: 16px;
+    font-weight: normal;
+    font-size: 13px;
+  }
+
+  .btn-voltar {
+    width: 100%;
+    background: #a4271f;
+    color: #fff;
+    margin-top: 12px;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+  }
+  .btn-voltar:hover { background: #832019; }
+
+  .oculto { display: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- TELA DE LOGIN -->
+  <div id="telaLogin">
+    <h2>Portal do Concorrente</h2>
+    <div class="subtitulo">Acesse com o "login" e senha (Data de nascimento dd/mm/aaa) fornecidos pela organização para baixar suas planilhas de avaliação.</div>
+
+    <label for="login">Login</label>
+    <input type="text" id="login" autocomplete="username">
+
+    <label for="senha">Senha (data de nascimento)</label>
+    <input type="text" id="senha" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" oninput="mascararData(this)">
+
+    <button class="btn-primario" id="btnEntrar" onclick="fazerLogin()">Entrar</button>
+    <div class="msg-erro" id="msgLoginErro"></div>
+    <a class="btn-voltar" id="linkVoltarLogin" href="#">Voltar ao site</a>
+  </div>
+
+  <!-- TELA APÓS LOGIN -->
+  <div id="telaPortal" class="oculto">
+    <h2>Portal do Concorrente</h2>
+    <div class="saudacao">Olá, <b id="nomeConcorrente"></b>!</div>
+    <div class="subtitulo">Escolha a categoria para ver as planilhas disponíveis para download.</div>
+
+    <div class="categorias">
+      <button class="btn-categoria" id="btnDeclamacao" onclick="carregarCategoria('declamacao')">Declamação</button>
+      <button class="btn-categoria" id="btnInterprete" onclick="carregarCategoria('interprete')">Intérprete</button>
+    </div>
+
+    <div class="msg-info" id="msgCategoria"></div>
+    <div class="lista-arquivos" id="listaArquivos"></div>
+
+    <button class="btn-sair" onclick="sair()">Sair</button>
+    <a class="btn-voltar" id="linkVoltarPortal" href="#">Voltar ao site</a>
+  </div>
+
+</div>
+
+<script>
+// AJUSTE AQUI: cole a URL do seu Web App do Apps Script (termina em /exec)
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQjWji8FedByd68OG-mqy93OMtrcgsS0xNJGO1obl81Ddas0DyNMcLmADjxCyS5sKitw/exec";
+
+// AJUSTE AQUI: cole a URL do site/página principal do evento
+const URL_SITE_PRINCIPAL = "https://www.10fetarc.nossoeventors.com.br/";
+
+document.getElementById("linkVoltarLogin").href = URL_SITE_PRINCIPAL;
+document.getElementById("linkVoltarPortal").href = URL_SITE_PRINCIPAL;
+
+let SESSAO = { login: "", senha: "" };
+let categoriaAtual = null;
+
+// Formata automaticamente o campo de senha como dd/mm/aaaa enquanto o usuário digita.
+function mascararData(campo) {
+  let v = campo.value.replace(/\D/g, "").slice(0, 8);
+  if (v.length > 4) v = v.slice(0, 2) + "/" + v.slice(2, 4) + "/" + v.slice(4);
+  else if (v.length > 2) v = v.slice(0, 2) + "/" + v.slice(2);
+  campo.value = v;
+}
+
+function fazerLogin() {
+  const login = document.getElementById("login").value.trim();
+  const senha = document.getElementById("senha").value.trim();
+  const msgErro = document.getElementById("msgLoginErro");
+  const btn = document.getElementById("btnEntrar");
+
+  msgErro.innerText = "";
+
+  if (!login || !senha) {
+    msgErro.innerText = "Preencha login e senha.";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = "Entrando...";
+
+  const url = WEB_APP_URL + "?acao=login&login=" + encodeURIComponent(login) + "&senha=" + encodeURIComponent(senha);
+
+  fetch(url)
+    .then(function (r) { return r.json(); })
+    .then(function (resp) {
+      btn.disabled = false;
+      btn.innerText = "Entrar";
+
+      if (resp.status !== "OK") {
+        msgErro.innerText = resp.msg || "Login ou senha incorretos.";
+        return;
+      }
+
+      SESSAO.login = login;
+      SESSAO.senha = senha;
+
+      document.getElementById("nomeConcorrente").innerText = resp.nome;
+      document.getElementById("telaLogin").classList.add("oculto");
+      document.getElementById("telaPortal").classList.remove("oculto");
+    })
+    .catch(function (err) {
+      btn.disabled = false;
+      btn.innerText = "Entrar";
+      msgErro.innerText = "Erro ao conectar. Tente novamente.";
+    });
+}
+
+function carregarCategoria(categoria) {
+  categoriaAtual = categoria;
+
+  document.getElementById("btnDeclamacao").classList.toggle("ativo", categoria === "declamacao");
+  document.getElementById("btnInterprete").classList.toggle("ativo", categoria === "interprete");
+
+  const msg = document.getElementById("msgCategoria");
+  const lista = document.getElementById("listaArquivos");
+  lista.innerHTML = "";
+  msg.innerText = "Carregando...";
+
+  const url = WEB_APP_URL + "?acao=listar"
+    + "&login=" + encodeURIComponent(SESSAO.login)
+    + "&senha=" + encodeURIComponent(SESSAO.senha)
+    + "&categoria=" + encodeURIComponent(categoria);
+
+  fetch(url)
+    .then(function (r) { return r.json(); })
+    .then(function (resp) {
+      if (resp.status === "ERRO" || resp.status === "VAZIO") {
+        msg.innerText = resp.msg;
+        return;
+      }
+
+      msg.innerText = "";
+      resp.arquivos.forEach(function (arq) {
+        const item = document.createElement("div");
+        item.className = "item-arquivo";
+
+        const nomeSpan = document.createElement("span");
+        nomeSpan.innerText = arq.nome;
+
+        const btnBaixar = document.createElement("button");
+        btnBaixar.className = "btn-baixar";
+        btnBaixar.innerText = "Baixar";
+        btnBaixar.onclick = function () { baixar(arq.id, btnBaixar); };
+
+        item.appendChild(nomeSpan);
+        item.appendChild(btnBaixar);
+        lista.appendChild(item);
+      });
+    })
+    .catch(function (err) {
+      msg.innerText = "Erro ao carregar as planilhas.";
+    });
+}
+
+function baixar(fileId, botao) {
+  botao.disabled = true;
+  botao.innerText = "Baixando...";
+
+  const url = WEB_APP_URL + "?acao=baixar"
+    + "&login=" + encodeURIComponent(SESSAO.login)
+    + "&senha=" + encodeURIComponent(SESSAO.senha)
+    + "&categoria=" + encodeURIComponent(categoriaAtual)
+    + "&id=" + encodeURIComponent(fileId);
+
+  fetch(url)
+    .then(function (r) { return r.json(); })
+    .then(function (resp) {
+      botao.disabled = false;
+      botao.innerText = "Baixar";
+
+      if (resp.status !== "OK") {
+        alert(resp.msg || "Não foi possível baixar o arquivo.");
+        return;
+      }
+
+      const link = document.createElement("a");
+      link.href = "data:" + resp.mime + ";base64," + resp.base64;
+      link.download = resp.nome;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    })
+    .catch(function (err) {
+      botao.disabled = false;
+      botao.innerText = "Baixar";
+      alert("Erro ao baixar o arquivo.");
+    });
+}
+
+function sair() {
+  SESSAO = { login: "", senha: "" };
+  categoriaAtual = null;
+  document.getElementById("login").value = "";
+  document.getElementById("senha").value = "";
+  document.getElementById("listaArquivos").innerHTML = "";
+  document.getElementById("msgCategoria").innerText = "";
+  document.getElementById("btnDeclamacao").classList.remove("ativo");
+  document.getElementById("btnInterprete").classList.remove("ativo");
+  document.getElementById("telaPortal").classList.add("oculto");
+  document.getElementById("telaLogin").classList.remove("oculto");
+}
+</script>
+
+</body>
+</html>
