@@ -163,6 +163,53 @@
   .btn-voltar:hover { background: #832019; }
 
   .oculto { display: none; }
+
+  /* --- Vídeo de ajuda (inline, dentro da própria página) --- */
+  .link-video {
+    display: block;
+    text-align: center;
+    font-size: 13px;
+    color: #345c2c;
+    text-decoration: underline;
+    margin-top: -8px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    width: 100%;
+  }
+  .xiru {
+    text-align: center;
+    background: #ffffff;
+    display: block;
+    max-width: 700px;
+    width: 85%; /* Acompanha o padrão dos botões */
+    margin: 30px auto;
+    padding: 10px 15px;
+    border-radius: 14px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+  .link-video:hover { color: #1f3a19; }
+
+  .caixa-video {
+    margin-bottom: 18px;
+  }
+  .video-wrapper {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%; /* proporção 16:9 */
+    border-radius: 6px;
+    overflow: hidden;
+    background: #000;
+  }
+  .video-wrapper iframe,
+  .video-wrapper video {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
 </style>
 </head>
 <body>
@@ -174,7 +221,21 @@
     <h2>Portal do Concorrente</h2>
     <div class="subtitulo">Acesse com o "login" e senha (Data de nascimento dd/mm/aaa) fornecidos pela organização para baixar suas planilhas de avaliação.</div>
 
-    <label for="login">Login</label>
+    <button type="button" class="link-video" id="btnToggleVideo" onclick="alternarVideo()">▶ Como acessar (assista ao vídeo)</button>
+
+    <div class="caixa-video oculto" id="caixaVideo">
+      <div class="video-wrapper">
+        <iframe id="iframeVideo"
+          src=""
+          title="Como acessar o Portal do Concorrente"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+    </div>
+
+    <label for="login">Login<br>(ATENÇÃO: LETRAS MAIÚSCULAS)</label>
     <input type="text" id="login" autocomplete="username">
 
     <label for="senha">Senha (data de nascimento)</label>
@@ -202,7 +263,10 @@
     <button class="btn-sair" onclick="sair()">Sair</button>
     <a class="btn-voltar" id="linkVoltarPortal" href="#">Voltar ao site</a>
   </div>
-
+<div class='xiru'>
+            <h2>Dúvidas?</h2>
+            <a class='wa' href='https://wa.me/5551989162019' target="_blank">WhatsApp (51) 98916-2019</a>
+        </div>
 </div>
 
 <script>
@@ -211,6 +275,10 @@ const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQjWji8FedByd68OG-
 
 // AJUSTE AQUI: cole a URL do site/página principal do evento
 const URL_SITE_PRINCIPAL = "https://www.10fetarc.nossoeventors.com.br/";
+
+// AJUSTE AQUI: troque pelo ID do vídeo do YouTube (o trecho depois de "v=" ou "youtu.be/")
+// Ex.: para https://www.youtube.com/watch?v=ABC123XYZ, use "ABC123XYZ"
+const ID_VIDEO_YOUTUBE = "kF0p_cOHE-M";
 
 document.getElementById("linkVoltarLogin").href = URL_SITE_PRINCIPAL;
 document.getElementById("linkVoltarPortal").href = URL_SITE_PRINCIPAL;
@@ -224,6 +292,25 @@ function mascararData(campo) {
   if (v.length > 4) v = v.slice(0, 2) + "/" + v.slice(2, 4) + "/" + v.slice(4);
   else if (v.length > 2) v = v.slice(0, 2) + "/" + v.slice(2);
   campo.value = v;
+}
+
+function alternarVideo() {
+  const caixa = document.getElementById("caixaVideo");
+  const iframe = document.getElementById("iframeVideo");
+  const btn = document.getElementById("btnToggleVideo");
+  const estaAberto = !caixa.classList.contains("oculto");
+
+  if (estaAberto) {
+    // Fecha e para o vídeo (zera o src)
+    caixa.classList.add("oculto");
+    iframe.src = "";
+    btn.innerText = "▶ Como acessar (assista ao vídeo)";
+  } else {
+    // Abre e inicia o vídeo
+    iframe.src = "https://www.youtube.com/embed/" + ID_VIDEO_YOUTUBE + "?autoplay=1&rel=0";
+    caixa.classList.remove("oculto");
+    btn.innerText = "▲ Ocultar vídeo";
+  }
 }
 
 function fazerLogin() {
